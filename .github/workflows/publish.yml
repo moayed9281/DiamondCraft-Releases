@@ -1,0 +1,49 @@
+name: Publish DiamondCraft release
+on:
+  push:
+    paths:
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Source branch, tag, or commit
+        required: true
+        default: main
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: moayed9281/DiamondCraft-
+          ref: ${{ inputs.source_ref || '5434559ea3c3c1b51b8c7b81dcc300a56d7c4a22' }}
+          path: source
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build mod
+        working-directory: source
+        run: gradle build --no-daemon
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^mod_version=//p' source/gradle.properties | tr -d '\r')
+          latest=$(head -n 1 latest.txt | tr -d '\r')
+          test -n "$version"
+          test "$version" = "$latest"
+          jar="source/build/libs/DiamondCraft-mod-${version}.jar"
+          test -f "$jar"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release already exists."
+            exit 0
+          fi
+          tail -n +3 latest.txt > release-notes.md
+          gh release create "v$version" "$jar" --target "$GITHUB_SHA" --title "DiamondCraft $version" --notes-file release-notes.md
