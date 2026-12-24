@@ -1,0 +1,4 @@
+1.1.3
+https://github.com/moayed9281/DiamondCraft-Releases/releases/latest
+Update downloads have moved to DiamondCraft-Releases.
+The title-screen update popup is available.
