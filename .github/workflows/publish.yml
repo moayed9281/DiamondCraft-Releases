@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/publish.yml'
+      - 'latest.txt'
   workflow_dispatch:
     inputs:
       source_ref:
@@ -19,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: moayed9281/DiamondCraft-
-          ref: ${{ inputs.source_ref || '5434559ea3c3c1b51b8c7b81dcc300a56d7c4a22' }}
+          ref: ${{ inputs.source_ref || 'main' }}
           path: source
       - uses: actions/setup-java@v4
         with:
