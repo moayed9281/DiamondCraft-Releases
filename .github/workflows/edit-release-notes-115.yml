@@ -1,0 +1,23 @@
+name: Update 1.1.5 release description
+on:
+  push:
+    paths:
+      - '.github/workflows/edit-release-notes-115.yml'
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update release description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          - Fixed the stun ability glitch that launched players into the sky.
+          - Added admin commands to test abilities.
+          - Players now need DiamondCraft 1.1.5 to join servers running the mod.
+          - Added a popup prompting players to update to 1.1.5.
+          EOF
+          gh release edit v1.1.5 --notes-file notes.md
